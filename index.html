@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>联考色彩习作评分</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>:root {
+  --bg-page: #faf8f5;
+  --surface: #ffffff;
+  --border: #e8e4df;
+  --text: #2c2c2c;
+  --muted: #5a5a5a;
+  --accent: #b85c38;
+  --accent-hover: #9e4f2f;
+  --btn-gray: #ebe8e4;
+  --btn-gray-hover: #dcd8d3;
+  --chip: #ebe8e4;
+  --shadow-card: 0 2px 12px rgba(44, 44, 44, 0.06), 0 1px 3px rgba(44, 44, 44, 0.04);
+  --content-scrim: rgba(255, 255, 255, 0.78);
+}
+* { box-sizing: border-box; }
+html {
+  background-color: var(--bg-page);
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  position: relative;
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  background: var(--bg-page);
+  color: var(--text);
+  line-height: 1.5;
+  padding-left: max(0px, env(safe-area-inset-left));
+  padding-right: max(0px, env(safe-area-inset-right));
+}
+/* 宣纸纹理（约 20% 不透明度，不参与交互） */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("https://www.transparenttextures.com/patterns/rice-paper.png");
+  background-repeat: repeat;
+  opacity: 0.2;
+}
+.page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: clamp(1.25rem, 4vw, 2.75rem) clamp(0.85rem, 4vw, 1.75rem)
+    clamp(2rem, 6vw, 4rem);
+  position: relative;
+  z-index: 1;
+  background: var(--content-scrim);
+  border-radius: 16px;
+}
+.hero h1 {
+  font-size: clamp(1.35rem, 4vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin: 0 0 0.5rem;
+  color: var(--text);
+}
+.lead {
+  color: var(--muted);
+  margin: 0;
+  font-size: clamp(0.88rem, 2.5vw, 0.95rem);
+}
+.panel {
+  margin-top: 2rem;
+  padding: clamp(1rem, 3vw, 1.65rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  background: rgba(255, 255, 255, 0.7);
+}
+.upload-zone:hover,
+.upload-zone:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+.upload-zone.dragover {
+  border-color: var(--accent);
+  background: rgba(184, 92, 56, 0.06);
+}
+.upload-icon {
+  font-size: 2rem;
+  opacity: 0.65;
+  color: var(--accent);
+}
+.upload-zone .hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.5rem;
+}
+.keyword-panel {
+  margin-top: 1.5rem;
+}
+.keyword-panel h2,
+.paper-rec-panel h2 {
+  font-size: clamp(1rem, 2.8vw, 1.05rem);
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.keyword-panel .hint-line {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0 0 0.75rem;
+}
+.keyword-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.kw-btn {
+  border: none;
+  background: var(--chip);
+  color: var(--text);
+  padding: 8px 16px;
+  border-radius: 24px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, color 0.15s;
+}
+.kw-btn:hover {
+  background: var(--btn-gray-hover);
+}
+.kw-btn.selected {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.btn {
+  padding: 8px 16px;
+  font-size: 0.95rem;
+  border-radius: 24px;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  background: var(--btn-gray);
+  color: var(--text);
+  transition: background 0.15s;
+}
+.btn:hover:not(:disabled) {
+  background: var(--btn-gray-hover);
+}
+.btn.secondary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn.secondary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.preview-wrap {
+  margin-top: 1.25rem;
+  text-align: center;
+}
+.preview-wrap img {
+  max-width: 100%;
+  max-height: 360px;
+  border-radius: 12px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+}
+.sub {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0 0 1rem;
+}
+/* 推荐高分卷：响应式网格（大屏约 3–4 列，小屏 1–2 列） */
+.paper-rec-panel {
+  overflow-x: hidden;
+}
+.paper-rec-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.6rem, 2vw, 1.25rem);
+}
+.paper-rec-grid > * {
+  min-width: 0;
+}
+.paper-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.paper-card img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  max-height: 200px;
+  object-fit: cover;
+  object-position: center;
+  background: #f0ede8;
+  display: block;
+}
+.paper-card .paper-body {
+  padding: 1rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  align-items: center;
+  text-align: center;
+}
+.paper-card .paper-title {
+  font-size: clamp(0.82rem, 2.4vw, 0.95rem);
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.45;
+  width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.paper-card .match-kw {
+  font-size: clamp(0.72rem, 2vw, 0.8rem);
+  color: var(--accent);
+  margin: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.paper-card .match-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 0 0 0.15rem;
+  width: 100%;
+}
+.paper-empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+@media (max-width: 599px) {
+  body {
+    font-size: 0.9375rem;
+  }
+  .paper-rec-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+  .paper-card .paper-body {
+    padding: 0.65rem;
+  }
+  .paper-card img {
+    max-height: 160px;
+    aspect-ratio: 1 / 1;
+  }
+  .btn-row .btn {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: center;
+  }
+  .ai-result-panel {
+    padding: 0.65rem;
+  }
+}
+@media (max-width: 380px) {
+  .paper-rec-grid {
+    grid-template-columns: 1fr;
+  }
+  .paper-card img {
+    max-height: 220px;
+    aspect-ratio: 4 / 3;
+  }
+}
+@media (min-width: 600px) {
+  .paper-rec-grid {
+    /* 平板/桌面：单项最小约 260px，典型宽度下约 3–4 列 */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: clamp(1rem, 2vw, 1.35rem);
+  }
+  .paper-card img {
+    max-height: 190px;
+    aspect-ratio: 4 / 3;
+  }
+}
+@media (min-width: 960px) {
+  .paper-card img {
+    max-height: 175px;
+  }
+}
+.btn.ai-btn {
+  background: var(--accent);
+  color: #fff;
+}
+.btn.ai-btn:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.btn.ai-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ai-btn-row {
+  margin-top: 1rem;
+}
+.ai-inline-hint {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.ai-result-panel {
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
+}
+.ai-result-panel h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+/* hidden 与 display:flex 同特异性时，需强制隐藏，否则加载条在 hidden 后仍可见 */
+.ai-loading[hidden] {
+  display: none !important;
+}
+.ai-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(184, 92, 56, 0.08);
+  border: 1px solid rgba(184, 92, 56, 0.2);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.ai-loading-spinner {
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 2px solid rgba(184, 92, 56, 0.25);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: ai-loading-spin 0.65s linear infinite;
+}
+@keyframes ai-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ai-result-body section {
+  margin-bottom: 1rem;
+}
+.ai-result-body section:last-child {
+  margin-bottom: 0;
+}
+.ai-result-body .score-line {
+  font-size: 0.95rem;
+  margin: 0 0 0.35rem;
+}
+.ai-result-body .score-num {
+  color: var(--accent);
+  font-weight: 700;
+}
+.ai-result-body .comment {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text);
+  line-height: 1.55;
+}
+.ai-result-body .label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 0 0 0.25rem;
+}
+.ai-result-body .ai-overall-advice {
+  margin-top: 0.35rem;
+  padding: 0.85rem 1rem;
+  border-left: 4px solid var(--accent);
+  background: rgba(184, 92, 56, 0.08);
+  border-radius: 12px;
+}
+.ai-result-body .ai-overall-advice .label {
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 0.4rem;
+}
+.ai-result-body .ai-overall-advice .overall-text {
+  margin: 0;
+  font-size: 0.93rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.5;
+}
+.ai-error {
+  color: #b03030;
+  margin: 0;
+  font-size: 0.9rem;
+}
+.ai-feedback-area {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+.ai-feedback-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+}
+.ai-feedback-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ai-feedback-btn {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: var(--btn-gray);
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.ai-feedback-btn:hover:not(:disabled) {
+  background: var(--btn-gray-hover);
+}
+.ai-feedback-btn:disabled {
+  cursor: default;
+}
+.ai-feedback-btn.is-useful:not(:disabled),
+.ai-feedback-btn.is-useful:disabled {
+  background: rgba(46, 110, 73, 0.18);
+  border-color: #2e6e49;
+  color: var(--text);
+}
+.ai-feedback-btn.is-not-useful:not(:disabled),
+.ai-feedback-btn.is-not-useful:disabled {
+  background: rgba(176, 48, 48, 0.14);
+  border-color: #c04040;
+  color: var(--text);
+}
+.ai-feedback-thanks {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.site-footer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem clamp(0.85rem, 4vw, 1.75rem) 2.5rem;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.5;
+  position: relative;
+  z-index: 1;
+  background: var(--content-scrim);
+  border-radius: 16px;
+}
+.preview-ai-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: flex-start;
+  margin-top: 1rem;
+}
+.preview-ai-row .preview-wrap {
+  margin-top: 0;
+  flex: 1;
+  min-width: 200px;
+}
+.preview-ai-row .ai-result-panel.side {
+  flex: 1;
+  min-width: 260px;
+  margin-bottom: 0;
+}</style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <h1>联考色彩习作评分</h1>
+        <p class="lead">
+          上传图片可本地预览；上传你的色彩习作，AI 将给出评分和改进建议；在下方选择画面关键词后点击「推荐高分卷」，将显示所有匹配条目（按匹配数排序）。
+        </p>
+      </header>
+
+      <section class="panel upload-panel">
+        <div id="upload-zone" class="upload-zone" tabindex="0" role="button" aria-label="上传图片">
+          <input type="file" id="file-input" accept="image/*" hidden />
+          <span class="upload-icon">＋</span>
+          <p>点击或拖拽图片到此处</p>
+          <p class="hint">支持常见图片格式；可先上传后再使用下方 AI 分析。</p>
+        </div>
+
+        <div class="btn-row ai-btn-row">
+          <button type="button" id="ai-analyze-btn" class="btn ai-btn" disabled>
+            AI 分析画面
+          </button>
+          <span id="ai-analyze-hint" class="ai-inline-hint">请先上传图片</span>
+        </div>
+
+        <div class="preview-ai-row">
+          <div class="preview-wrap">
+            <img id="preview-img" alt="预览" hidden />
+          </div>
+          <div id="ai-result-panel" class="ai-result-panel side" hidden>
+            <h3 class="ai-result-title">AI 画面分析</h3>
+            <div
+              id="ai-result-loading"
+              class="ai-loading"
+              hidden
+              role="status"
+              aria-live="polite"
+              aria-label="分析进行中"
+            >
+              <span class="ai-loading-spinner" aria-hidden="true"></span>
+              <span>分析中，请稍候…</span>
+            </div>
+            <div id="ai-result-body" class="ai-result-body"></div>
+            <div id="ai-feedback-area" class="ai-feedback-area" hidden>
+              <div class="ai-feedback-row">
+                <div class="ai-feedback-btns">
+                  <button type="button" id="ai-feedback-useful" class="ai-feedback-btn">
+                    👍 有用
+                  </button>
+                  <button type="button" id="ai-feedback-not" class="ai-feedback-btn">
+                    👎 无用
+                  </button>
+                </div>
+                <p id="ai-feedback-thanks" class="ai-feedback-thanks" hidden></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="keyword-panel">
+          <h2>画面关键词</h2>
+          <p class="hint-line">从高分卷数据中自动提取，可多选（高亮为已选）。</p>
+          <div id="keyword-pool" class="keyword-pool"></div>
+          <div class="btn-row">
+            <button type="button" id="recommend-papers-btn" class="btn secondary">推荐高分卷</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="paper-rec-section" class="panel paper-rec-panel" hidden>
+        <h2>推荐高分卷</h2>
+        <p id="paper-rec-hint" class="sub"></p>
+        <div id="paper-rec-grid" class="paper-rec-grid"></div>
+      </section>
+    </div>
+    <footer class="site-footer">美术学习助手 · AI 分析仅供参考</footer>
+    <script>
+const highScoreDB = [
+  {
+    "fileName": "联考静物69",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "花卉",
+      "水果",
+      "花瓶",
+      "红色桌布"
+    ],
+    "imageUrl": "images/联考静物69"
+  },
+  {
+    "fileName": "联考静物68",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "蔬菜",
+      "陶罐",
+      "可乐",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物68.jpeg"
+  },
+  {
+    "fileName": "联考静物67",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "水果",
+      "花瓶",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/联考静物67"
+  },
+  {
+    "fileName": "联考静物66",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "蔬菜",
+      "铜锅",
+      "黄色桌布",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/联考静物66.webp"
+  },
+  {
+    "fileName": "联考静物 65",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "蔬菜",
+      "铜壶",
+      "红色桌布"
+    ],
+    "imageUrl": "images/联考静物 65"
+  },
+  {
+    "fileName": "联考静物64",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "蔬菜",
+      "陶罐",
+      "深色酒瓶",
+      "绿色桌布"
+    ],
+    "imageUrl": "images/联考静物64.webp"
+  },
+  {
+    "fileName": "联考静物63",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "花卉",
+      "水果",
+      "花瓶",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/联考静物63"
+  },
+  {
+    "fileName": "联考静物62",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "蔬菜",
+      "陶罐",
+      "深色酒瓶",
+      "绿色桌布"
+    ],
+    "imageUrl": "images/联考静物62.webp"
+  },
+  {
+    "fileName": "联考静物61",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "花卉",
+      "水果",
+      "花瓶",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/联考静物61"
+  },
+  {
+    "fileName": "联考静物60",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "蔬菜",
+      "陶罐",
+      "深色酒瓶",
+      "绿色桌布"
+    ],
+    "imageUrl": "images/联考静物60.webp"
+  },
+  {
+    "fileName": "联考静物59",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "雕塑",
+      "水果",
+      "酒杯",
+      "书本",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/联考静物59"
+  },
+  {
+    "fileName": "联考静物58",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "白色花瓶",
+      "水果",
+      "黄色桌布"
+    ],
+    "imageUrl": "images/联考静物58.webp"
+  },
+  {
+    "fileName": "联考静物57",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "雕塑",
+      "水果",
+      "酒杯",
+      "书本",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/联考静物57"
+  },
+  {
+    "fileName": "联考静物56",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "陶罐",
+      "水果",
+      "黄色桌布"
+    ],
+    "imageUrl": "images/联考静物56.webp"
+  },
+  {
+    "fileName": "联考静物55",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "煤气灯",
+      "蔬菜",
+      "牛奶",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/联考静物55"
+  },
+  {
+    "fileName": "联考静物54",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "陶罐",
+      "水果",
+      "黄色桌布"
+    ],
+    "imageUrl": "images/联考静物54.webp"
+  },
+  {
+    "fileName": "联考静物53",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "煤气灯",
+      "蔬菜",
+      "牛奶",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/联考静物53"
+  },
+  {
+    "fileName": "联考静物52",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "陶罐",
+      "水果",
+      "黄色桌布"
+    ],
+    "imageUrl": "images/联考静物52.webp"
+  },
+  {
+    "fileName": "联考静物51",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "水壶",
+      "花卉",
+      "花瓶",
+      "蔬菜",
+      "案板",
+      "篮子",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/联考静物51"
+  },
+  {
+    "fileName": "联考静物50",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "花卉",
+      "水果",
+      "花瓶",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/联考静物50.webp"
+  },
+  {
+    "fileName": "联考静物49",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "水壶",
+      "花卉",
+      "花瓶",
+      "蔬菜",
+      "案板",
+      "篮子",
+      "黄色桌布"
+    ],
+    "imageUrl": "images/联考静物49"
+  },
+  {
+    "fileName": "联考静物48",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "花卉",
+      "水果",
+      "花瓶",
+      "黄色桌布"
+    ],
+    "imageUrl": "images/联考静物48.webp"
+  },
+  {
+    "fileName": "联考静物47",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "不锈钢水壶",
+      "牛奶",
+      "水果",
+      "红色桌布"
+    ],
+    "imageUrl": "images/联考静物47"
+  },
+  {
+    "fileName": "联考静物46",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "花卉",
+      "花瓶",
+      "水果",
+      "绿色桌布"
+    ],
+    "imageUrl": "images/联考静物46.webp"
+  },
+  {
+    "fileName": "联考静物45",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "不锈钢水壶",
+      "牛奶",
+      "水果",
+      "红色桌布"
+    ],
+    "imageUrl": "images/联考静物45"
+  },
+  {
+    "fileName": "联考静物44",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "陶罐",
+      "蔬菜",
+      "绿色桌布"
+    ],
+    "imageUrl": "images/联考静物44.webp"
+  },
+  {
+    "fileName": "联考静物43",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "蔬菜",
+      "铜锅",
+      "黄色桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物43"
+  },
+  {
+    "fileName": "联考静物42",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "蔬菜",
+      "陶罐",
+      "绿色桌布"
+    ],
+    "imageUrl": "images/联考静物42.webp"
+  },
+  {
+    "fileName": "联考静物41",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "蔬菜",
+      "深色酒瓶",
+      "蓝色桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物41"
+  },
+  {
+    "fileName": "联考静物40",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "花卉",
+      "陶罐",
+      "水果",
+      "酒杯",
+      "蓝色桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物40.jpeg"
+  },
+  {
+    "fileName": "联考静物39",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "蔬菜",
+      "深色酒瓶",
+      "蓝色桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物39"
+  },
+  {
+    "fileName": "联考静物38",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "花卉",
+      "花瓶",
+      "面包",
+      "水果",
+      "绿色桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物38.jpg"
+  },
+  {
+    "fileName": "联考静物37",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "水果",
+      "玻璃瓶",
+      "餐巾纸",
+      "浅色桌面"
+    ],
+    "imageUrl": "images/联考静物37"
+  },
+  {
+    "fileName": "联考静物36",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "花卉",
+      "花瓶",
+      "面包",
+      "水果",
+      "绿色桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物36.jpg"
+  },
+  {
+    "fileName": "联考静物35",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "雕塑",
+      "书本",
+      "花朵",
+      "时钟",
+      "格纹桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物35"
+  },
+  {
+    "fileName": "联考静物34",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "雕塑",
+      "书本",
+      "花朵",
+      "时钟",
+      "格纹桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物34"
+  },
+  {
+    "fileName": "联考静物33",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "雕塑",
+      "书本",
+      "花朵",
+      "时钟",
+      "格纹桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物33"
+  },
+  {
+    "fileName": "联考静物32",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "花卉",
+      "玻璃花瓶",
+      "面包",
+      "水果",
+      "白色桌布",
+      "红色桌布"
+    ],
+    "imageUrl": "images/联考静物32"
+  },
+  {
+    "fileName": "联考静物31",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "陶罐",
+      "蔬菜",
+      "鞋",
+      "白色杯子",
+      "黄色桌布"
+    ],
+    "imageUrl": "images/联考静物31"
+  },
+  {
+    "fileName": "联考静物30",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "玩偶",
+      "绿色饮料瓶",
+      "深色玻璃瓶",
+      "日历",
+      "绿色桌面",
+      "伞"
+    ],
+    "imageUrl": "images/联考静物30"
+  },
+  {
+    "fileName": "联考静物29",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "陶罐",
+      "蔬菜",
+      "鞋",
+      "白色杯子",
+      "黄色桌布"
+    ],
+    "imageUrl": "images/联考静物29"
+  },
+  {
+    "fileName": "联考静物28",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "陶罐",
+      "蔬菜",
+      "鞋",
+      "白色杯子",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/联考静物28"
+  },
+  {
+    "fileName": "联考静物27",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "陶罐",
+      "水果",
+      "黄色桌布"
+    ],
+    "imageUrl": "images/联考静物27"
+  },
+  {
+    "fileName": "联考静物26",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "陶罐",
+      "水果",
+      "黄色桌布"
+    ],
+    "imageUrl": "images/联考静物26"
+  },
+  {
+    "fileName": "联考静物25",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "玩偶",
+      "绿色饮料瓶",
+      "深色玻璃瓶",
+      "日历",
+      "绿色桌面",
+      "伞"
+    ],
+    "imageUrl": "images/联考静物25"
+  },
+  {
+    "fileName": "联考静物24",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "玩偶",
+      "绿色饮料瓶",
+      "深色玻璃瓶",
+      "日历",
+      "绿色桌面",
+      "伞"
+    ],
+    "imageUrl": "images/联考静物24"
+  },
+  {
+    "fileName": "联考静物23",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "陶罐",
+      "蔬菜",
+      "黄色桌布"
+    ],
+    "imageUrl": "images/联考静物23"
+  },
+  {
+    "fileName": "联考静物22",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "深色酒瓶",
+      "茶壶",
+      "点心",
+      "书本",
+      "浅色桌布"
+    ],
+    "imageUrl": "images/联考静物22"
+  },
+  {
+    "fileName": "联考静物21",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "深色酒瓶",
+      "茶壶",
+      "点心",
+      "书本",
+      "浅色桌布"
+    ],
+    "imageUrl": "images/联考静物21"
+  },
+  {
+    "fileName": "联考静物20",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "不锈钢水壶",
+      "水果",
+      "牛奶盒",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物20"
+  },
+  {
+    "fileName": "联考静物19",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "不锈钢水壶",
+      "水果",
+      "牛奶盒",
+      "红色桌布"
+    ],
+    "imageUrl": "images/联考静物19"
+  },
+  {
+    "fileName": "联考静物18",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "水果",
+      "玻璃瓶",
+      "餐巾纸",
+      "浅色桌面"
+    ],
+    "imageUrl": "images/联考静物18"
+  },
+  {
+    "fileName": "联考静物17",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "雕塑",
+      "书本",
+      "花朵",
+      "时钟",
+      "格纹桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物17"
+  },
+  {
+    "fileName": "联考静物16",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "深色酒瓶",
+      "蔬菜",
+      "蓝色桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物16"
+  },
+  {
+    "fileName": "联考静物15",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "深色酒瓶",
+      "蔬菜",
+      "蓝色桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物15"
+  },
+  {
+    "fileName": "联考静物14",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "深色酒瓶",
+      "蔬菜",
+      "蓝色桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物14"
+  },
+  {
+    "fileName": "联考静物13",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "深色酒瓶",
+      "不锈钢水壶",
+      "水果",
+      "白色桌布",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/联考静物13"
+  },
+  {
+    "fileName": "联考静物12",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "深色酒瓶",
+      "不锈钢水壶",
+      "水果",
+      "白色桌布",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/联考静物12"
+  },
+  {
+    "fileName": "联考静物11",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "深色酒瓶",
+      "不锈钢水壶",
+      "水果",
+      "白色桌布",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/联考静物11"
+  },
+  {
+    "fileName": "联考静物10",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "深色酒瓶",
+      "水果",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物10"
+  },
+  {
+    "fileName": "联考静物9",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "深色酒瓶",
+      "水果",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物9"
+  },
+  {
+    "fileName": "联考静物8",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "深色酒瓶",
+      "水果",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物8"
+  },
+  {
+    "fileName": "联考静物7",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "白色水壶",
+      "蔬菜",
+      "绿色桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物7"
+  },
+  {
+    "fileName": "联考静物6",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "白色水壶",
+      "蔬菜",
+      "红色桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物6"
+  },
+  {
+    "fileName": "联考静物5",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "白色水壶",
+      "蔬菜",
+      "黄色桌布",
+      "白色桌布"
+    ],
+    "imageUrl": "images/联考静物5"
+  },
+  {
+    "fileName": "联考静物4",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "花卉",
+      "蓝色玻璃花瓶",
+      "水果",
+      "白色桌布",
+      "红色桌布"
+    ],
+    "imageUrl": "images/联考静物4"
+  },
+  {
+    "fileName": "联考静物3",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "花卉",
+      "蓝色玻璃花瓶",
+      "水果",
+      "白色桌布",
+      "红色桌布"
+    ],
+    "imageUrl": "images/联考静物3"
+  },
+  {
+    "fileName": "联考静物2",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "花卉",
+      "蓝色玻璃花瓶",
+      "水果",
+      "白色桌布",
+      "红色桌布"
+    ],
+    "imageUrl": "images/联考静物2"
+  },
+  {
+    "fileName": "联考静物1",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "花卉",
+      "蓝色玻璃花瓶",
+      "水果",
+      "白色桌布",
+      "红色桌布"
+    ],
+    "imageUrl": "images/联考静物1"
+  },
+  {
+    "fileName": "联考风景8",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "河道",
+      "房子"
+    ],
+    "imageUrl": "images/联考风景8"
+  },
+  {
+    "fileName": "联考风景7",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "河道",
+      "房子"
+    ],
+    "imageUrl": "images/联考风景7"
+  },
+  {
+    "fileName": "联考风景6",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "河道",
+      "房子",
+      "桥"
+    ],
+    "imageUrl": "images/联考风景6.webp"
+  },
+  {
+    "fileName": "联考风景5",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "河道",
+      "房子",
+      "船"
+    ],
+    "imageUrl": "images/联考风景5.webp"
+  },
+  {
+    "fileName": "联考风景4",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "河道",
+      "房子",
+      "船"
+    ],
+    "imageUrl": "images/联考风景4.webp"
+  },
+  {
+    "fileName": "联考风景3",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "河道",
+      "房子",
+      "船"
+    ],
+    "imageUrl": "images/联考风景3.webp"
+  },
+  {
+    "fileName": "联考风景2",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "河道",
+      "房子",
+      "桥"
+    ],
+    "imageUrl": "images/联考风景2.webp"
+  },
+  {
+    "fileName": "联考风景1",
+    "source": "省联考模拟考高分卷",
+    "level": "A",
+    "keywords": [
+      "河道",
+      "房子",
+      "桥"
+    ],
+    "imageUrl": "images/联考风景1.webp"
+  },
+  {
+    "fileName": "国美静物12",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "陶罐",
+      "蔬菜",
+      "白色桌面",
+      "橘色桌布"
+    ],
+    "imageUrl": "images/国美静物12.jpg"
+  },
+  {
+    "fileName": "国美静物11",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "陶罐",
+      "蔬菜",
+      "白色桌布",
+      "橘色桌面"
+    ],
+    "imageUrl": "images/国美静物11.jpg"
+  },
+  {
+    "fileName": "国美静物10",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "黄色水壶",
+      "水果",
+      "白色杯子",
+      "陶罐",
+      "深色酒瓶",
+      "斗笠",
+      "不锈钢杯"
+    ],
+    "imageUrl": "images/国美静物10.jpg"
+  },
+  {
+    "fileName": "国美静物9",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "黄色水壶",
+      "水果",
+      "白色杯子",
+      "陶罐",
+      "深色酒瓶",
+      "斗笠",
+      "不锈钢杯"
+    ],
+    "imageUrl": "images/国美静物9.jpg"
+  },
+  {
+    "fileName": "国美静物8",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "红色水壶",
+      "水果",
+      "白色杯子",
+      "陶罐",
+      "深色酒瓶",
+      "斗笠",
+      "不锈钢杯"
+    ],
+    "imageUrl": "images/国美静物8.jpg"
+  },
+  {
+    "fileName": "国美静物7",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "红色水壶",
+      "水果",
+      "白色杯子",
+      "陶罐",
+      "深色酒瓶",
+      "斗笠",
+      "不锈钢杯"
+    ],
+    "imageUrl": "images/国美静物7.jpg"
+  },
+  {
+    "fileName": "国美静物6",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "陶罐",
+      "蔬菜",
+      "棕色桌布"
+    ],
+    "imageUrl": "images/国美静物6.jpg"
+  },
+  {
+    "fileName": "国美静物5",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "陶罐",
+      "蔬菜",
+      "棕色桌布"
+    ],
+    "imageUrl": "images/国美静物5.jpg"
+  },
+  {
+    "fileName": "国美静物4",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "花卉",
+      "玻璃花瓶",
+      "水果",
+      "浅色桌面",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/国美静物4.jpg"
+  },
+  {
+    "fileName": "国美静物3",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "白色水壶",
+      "水果",
+      "白色杯子",
+      "陶罐",
+      "深色酒瓶",
+      "斗笠",
+      "不锈钢杯"
+    ],
+    "imageUrl": "images/国美静物3.jpg"
+  },
+  {
+    "fileName": "国美静物 2",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "白色水壶",
+      "水果",
+      "白色杯子",
+      "陶罐",
+      "深色酒瓶",
+      "斗笠",
+      "不锈钢杯"
+    ],
+    "imageUrl": "images/国美静物 2.jpg"
+  },
+  {
+    "fileName": "国美静物1",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "花卉",
+      "玻璃花瓶",
+      "水果",
+      "浅色桌面",
+      "蓝色桌布"
+    ],
+    "imageUrl": "images/国美静物1.jpg"
+  },
+  {
+    "fileName": "国美风景4",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "河道",
+      "房子",
+      "船"
+    ],
+    "imageUrl": "images/国美风景4.jpg"
+  },
+  {
+    "fileName": "国美风景3",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "河道",
+      "房子",
+      "桥",
+      "船"
+    ],
+    "imageUrl": "images/国美风景3.jpg"
+  },
+  {
+    "fileName": "国美风景2",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "河道",
+      "房子",
+      "桥",
+      "船"
+    ],
+    "imageUrl": "images/国美风景2.jpg"
+  },
+  {
+    "fileName": "国美风景1",
+    "source": "国美高分卷出版物",
+    "level": "高分",
+    "keywords": [
+      "河道",
+      "房子",
+      "桥",
+      "船"
+    ],
+    "imageUrl": "images/国美风景1.jpg"
+  }
+];
+
+const IMAGE_EXT_FALLBACKS = [
+  ".webp",
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".WEBP",
+  ".JPG",
+  ".JPEG",
+  ".PNG",
+];
+
+function paperImageCandidates(imageUrl) {
+  const u = (imageUrl || "").trim();
+  if (!u) return [];
+  if (/\.(jpe?g|png|webp)$/i.test(u)) return [u];
+  return IMAGE_EXT_FALLBACKS.map((ext) => u + ext);
+}
+
+function bindPaperImage(img, imageUrl) {
+  const list = paperImageCandidates(imageUrl);
+  if (!list.length) return;
+  let i = 0;
+  img.onerror = function () {
+    i += 1;
+    if (i < list.length) {
+      img.src = list[i];
+    } else {
+      img.onerror = null;
+    }
+  };
+  img.src = list[0];
+}
+
+const uploadZone = document.getElementById("upload-zone");
+const fileInput = document.getElementById("file-input");
+const previewImg = document.getElementById("preview-img");
+const keywordPool = document.getElementById("keyword-pool");
+const recommendPapersBtn = document.getElementById("recommend-papers-btn");
+const paperRecSection = document.getElementById("paper-rec-section");
+const paperRecGrid = document.getElementById("paper-rec-grid");
+const paperRecHint = document.getElementById("paper-rec-hint");
+const aiAnalyzeBtn = document.getElementById("ai-analyze-btn");
+const aiAnalyzeHint = document.getElementById("ai-analyze-hint");
+const aiResultPanel = document.getElementById("ai-result-panel");
+const aiResultLoading = document.getElementById("ai-result-loading");
+const aiResultBody = document.getElementById("ai-result-body");
+const aiFeedbackArea = document.getElementById("ai-feedback-area");
+const aiFeedbackUsefulBtn = document.getElementById("ai-feedback-useful");
+const aiFeedbackNotBtn = document.getElementById("ai-feedback-not");
+const aiFeedbackThanks = document.getElementById("ai-feedback-thanks");
+
+/** @type {string} 每次上传新图时在 setPreview 中重新生成 */
+let currentImageKey = "";
+window.currentImageKey = "";
+
+/**
+ * 演示模式：仅在控制台打印反馈，不请求远端。
+ * @param {string} imageKey
+ * @param {"useful"|"not_useful"} feedbackValue
+ */
+function mockSendFeedback(imageKey, feedbackValue) {
+  console.log("[演示模式] 用户反馈已收集:", {
+    imageKey: imageKey,
+    feedbackValue: feedbackValue,
+  });
+}
+
+/* 原 Google Sheets Web App 上报（演示模式下已停用，需要时可恢复）
+const FEEDBACK_SHEETS_WEBAPP_URL =
+  "https://script.google.com/macros/s/AKfycbwcYGBsyJGBL1_J2Ya2Qtc3orqaYQS6JXqkf-SZcf-yQzVI6Jjx4YzdDbgTL_M80yM/exec";
+function postFeedbackToSheets(feedbackValue) {
+  if (!window.currentImageKey) return;
+  fetch(FEEDBACK_SHEETS_WEBAPP_URL, {
+    method: "POST",
+    mode: "cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      imageKey: window.currentImageKey,
+      feedbackValue: feedbackValue,
+    }),
+  })
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+    })
+    .catch(function (err) {
+      console.error("反馈同步 Google 表格失败:", err);
+    });
+}
+*/
+
+const GLM_API_URL = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
+const GLM_API_KEY =
+  "213e7d048142404fb72309af4f09c929.P4SokOf2o7Njrc6j";
+
+const AI_SYSTEM_PROMPT =`你是一个极其严格、挑剔、不会和稀泥的美术教师。现在给你一张学生绘画作品。你必须**拉开分数差距**，禁止把所有画都打成3分。
+
+**重要规则**：
+- 如果画面存在明显缺陷（如主体物变形、严重平涂无体积、颜色脏乱、完全无空间感），必须给1分或2分。
+- 如果画面细节丰富、质感好、空间层次清晰、颜色处理优秀，必须给4分或5分。
+- 只有当画面真的“非常平庸、无明显优点也无明显缺点”时，才可以给3分，但这种情况极少。
+- 如果违反以上规则，用户会取消对你的订阅。
+
+首先，客观描述你看到的画面（具体物体、颜色、大致问题）。**描述时不要使用我之前评分标准里的短语**，比如“造型基本准确”“有基本的明暗体积”“前景与背景有少量区分”等。要用你自己的话，比如“苹果的边缘太生硬，缺乏体积感”“陶罐的暗部太黑，没有反光”“背景和物体糊在一起”。
+
+然后，按以下条件判断主体物刻画分数（1-5分）。**注意：你给出的理由（subjectReason）绝对不能直接复制条件列表中的原话**。你必须根据你刚才看到的具体画面，说出哪里符合或不符合。例如，不要说“造型基本准确”，而要说“那个陶罐的轮廓线太死板，但苹果的体积感还行”。
+
+条件列表（仅供你判断分数，不要抄进评语）：
+1分：主体物完全变形无法辨认，或完全没有色彩和造型刻画。
+2分：主体物能看出是什么，但严重变形、体积感全无、或颜色关系混乱。
+3分：造型基本准确，有基本的明暗体积，但无细节、无质感，且没有任何特别优秀的地方。
+4分：造型准确，细节较丰富，质感表现较好。
+5分：造型精准，细节深入，质感强烈。
+
+再按以下条件判断景深层次分数（1-5分），同样禁止照抄：
+1分：所有物体挤在一个平面，无前后遮挡。
+2分：有简单前后遮挡，但虚实、冷暖无任何区分。
+3分：前景和背景有少量区分，但整体仍偏平。
+4分：前-中-后景层次清晰，虚实处理得当。
+5分：空间层次丰富，推得开，虚实、冷暖、纯灰关系运用熟练。
+
+对于颜色运用，请结合画面具体评价以下四个方面（不要简单说“是/否”，必须描述实际颜色表现）：物体与背景的纯灰关系区分、主体物颜色丰富度、色调清晰度、笔触使用。
+
+最后给出总体改进意见，要求尖锐直指要害，不超过80字。**禁止使用“建议增加细节”这种空话**，要说“番茄的高光没点到位，暗部太脏，下次把亮面提亮、暗面压暗”。
+
+输出JSON格式如下：
+{
+  "subjectScore": 数字,
+  "subjectReason": "简短理由（用你自己的话描述具体画面，禁止使用条件列表中的原句）",
+  "depthScore": 数字,
+  "depthReason": "简短理由（禁止照抄条件，要描述实际的空间表现）",
+  "colorComment": "文字（必须包含四个方面的具体评价，禁止套话）",
+  "overallAdvice": "文字（尖锐意见，不要空话）"
+}
+
+记住：必须拉开分差！如果所有画都打3分，你就是不合格的老师。禁止使用“构图框架清晰”“物体造型基本准确”“有基本的明暗体积”“前景物体与背景有少量区分”这些原句。要自己描述。如果再说“造型基本准确”“前景背景有少量区分”这种词，你会被解雇。`;
+
+let currentObjectUrl = null;
+/** @type {File | null} */
+let currentImageFile = null;
+const selectedKeywords = new Set();
+
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = () => reject(new Error("read"));
+    fr.readAsDataURL(file);
+  });
+}
+
+function extractJsonFromText(text) {
+  if (!text || typeof text !== "string") return null;
+  const t = text.trim();
+  try {
+    return JSON.parse(t);
+  } catch (_) {
+    /* 继续尝试 */
+  }
+  const code = t.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (code) {
+    try {
+      return JSON.parse(code[1].trim());
+    } catch (_) {
+      /* */
+    }
+  }
+  const brace = t.indexOf("{");
+  const last = t.lastIndexOf("}");
+  if (brace !== -1 && last > brace) {
+    try {
+      return JSON.parse(t.slice(brace, last + 1));
+    } catch (_) {
+      /* */
+    }
+  }
+  return null;
+}
+
+function renderAIResult(obj) {
+  const toDisplayString = (val) => {
+    if (val == null) return "";
+    if (typeof val === "object") {
+      if (val != null && "text" in val && val.text != null) return String(val.text);
+      try {
+        return JSON.stringify(val);
+      } catch (_) {
+        return "";
+      }
+    }
+    return String(val);
+  };
+  const esc = (s) => {
+    const d = document.createElement("div");
+    d.textContent = s == null ? "" : String(s);
+    return d.innerHTML;
+  };
+  const sub = obj.subjectScore != null ? obj.subjectScore : "—";
+  const dep = obj.depthScore != null ? obj.depthScore : "—";
+  const overallText = toDisplayString(obj.overallAdvice);
+  aiResultBody.innerHTML =
+    "<section><p class=\"score-line\">主体物刻画（1–5）：<span class=\"score-num\">" +
+    esc(sub) +
+    "</span> 分</p><p class=\"comment\">" +
+    esc(toDisplayString(obj.subjectReason)) +
+    "</p></section><section><p class=\"score-line\">景深层次（1–5）：<span class=\"score-num\">" +
+    esc(dep) +
+    "</span> 分</p><p class=\"comment\">" +
+    esc(toDisplayString(obj.depthReason)) +
+    "</p></section><section><p class=\"label\">颜色运用</p><p class=\"comment\">" +
+    esc(toDisplayString(obj.colorComment)) +
+    '</p></section><section class="ai-overall-advice">' +
+    '<p class="label">总体改进意见</p>' +
+    '<p class="overall-text">' +
+    esc(overallText !== "" ? overallText : "暂无") +
+    "</p></section>";
+}
+
+function showAIError(extra) {
+  const msg =
+    "<p class=\"ai-error\">AI 分析暂时不可用，请稍后重试" +
+    (extra
+      ? "<br /><span style=\"font-size:0.85em;opacity:0.9\">" +
+        extra +
+        "</span>"
+      : "") +
+    "</p>";
+  aiResultBody.innerHTML = msg;
+  if (aiFeedbackArea) aiFeedbackArea.hidden = true;
+}
+
+/** localStorage 键：feedback_${imageKey}，仅重置 UI 时不清除历史键 */
+function feedbackStorageKey() {
+  return "feedback_" + currentImageKey;
+}
+
+/** 新上传图片时重置反馈 UI（不改动其它模块） */
+function resetFeedbackUI() {
+  if (aiFeedbackUsefulBtn) {
+    aiFeedbackUsefulBtn.disabled = false;
+    aiFeedbackUsefulBtn.classList.remove("is-useful");
+  }
+  if (aiFeedbackNotBtn) {
+    aiFeedbackNotBtn.disabled = false;
+    aiFeedbackNotBtn.classList.remove("is-not-useful");
+  }
+  if (aiFeedbackThanks) {
+    aiFeedbackThanks.hidden = true;
+    aiFeedbackThanks.textContent = "";
+  }
+  if (aiFeedbackArea) aiFeedbackArea.hidden = true;
+}
+
+/** 根据 localStorage 恢复当前图的反馈展示（同一张图再次分析时保持状态） */
+function syncFeedbackFromStorage() {
+  if (!currentImageKey || !aiFeedbackUsefulBtn || !aiFeedbackNotBtn) return;
+  const saved = localStorage.getItem(feedbackStorageKey());
+  if (saved === "useful") {
+    aiFeedbackUsefulBtn.disabled = true;
+    aiFeedbackNotBtn.disabled = true;
+    aiFeedbackUsefulBtn.classList.add("is-useful");
+    aiFeedbackNotBtn.classList.remove("is-not-useful");
+    if (aiFeedbackThanks) {
+      aiFeedbackThanks.textContent = "感谢反馈";
+      aiFeedbackThanks.hidden = false;
+    }
+  } else if (saved === "not_useful") {
+    aiFeedbackUsefulBtn.disabled = true;
+    aiFeedbackNotBtn.disabled = true;
+    aiFeedbackNotBtn.classList.add("is-not-useful");
+    aiFeedbackUsefulBtn.classList.remove("is-useful");
+    if (aiFeedbackThanks) {
+      aiFeedbackThanks.textContent = "感谢反馈";
+      aiFeedbackThanks.hidden = false;
+    }
+  } else {
+    aiFeedbackUsefulBtn.disabled = false;
+    aiFeedbackNotBtn.disabled = false;
+    aiFeedbackUsefulBtn.classList.remove("is-useful");
+    aiFeedbackNotBtn.classList.remove("is-not-useful");
+    if (aiFeedbackThanks) {
+      aiFeedbackThanks.hidden = true;
+      aiFeedbackThanks.textContent = "";
+    }
+  }
+}
+
+function bindAIFeedbackButtons() {
+  if (!aiFeedbackUsefulBtn || !aiFeedbackNotBtn) return;
+  aiFeedbackUsefulBtn.addEventListener("click", function () {
+    if (!currentImageKey || aiFeedbackUsefulBtn.disabled) return;
+    try {
+      localStorage.setItem(feedbackStorageKey(), "useful");
+    } catch (_) {
+      /* 存储失败仍更新界面 */
+    }
+    mockSendFeedback(currentImageKey, "useful");
+    alert("感谢反馈（演示模式）");
+    aiFeedbackUsefulBtn.disabled = true;
+    aiFeedbackNotBtn.disabled = true;
+    aiFeedbackUsefulBtn.classList.add("is-useful");
+    aiFeedbackNotBtn.classList.remove("is-not-useful");
+    if (aiFeedbackThanks) {
+      aiFeedbackThanks.textContent = "感谢反馈";
+      aiFeedbackThanks.hidden = false;
+    }
+  });
+  aiFeedbackNotBtn.addEventListener("click", function () {
+    if (!currentImageKey || aiFeedbackNotBtn.disabled) return;
+    try {
+      localStorage.setItem(feedbackStorageKey(), "not_useful");
+    } catch (_) {
+      /* */
+    }
+    mockSendFeedback(currentImageKey, "not_useful");
+    alert("感谢反馈（演示模式）");
+    aiFeedbackUsefulBtn.disabled = true;
+    aiFeedbackNotBtn.disabled = true;
+    aiFeedbackNotBtn.classList.add("is-not-useful");
+    aiFeedbackUsefulBtn.classList.remove("is-useful");
+    if (aiFeedbackThanks) {
+      aiFeedbackThanks.textContent = "感谢反馈";
+      aiFeedbackThanks.hidden = false;
+    }
+  });
+}
+bindAIFeedbackButtons();
+
+async function runAIAnalysis() {
+  if (!currentImageFile) return;
+  aiAnalyzeBtn.disabled = true;
+  aiAnalyzeBtn.setAttribute("aria-busy", "true");
+  aiResultPanel.hidden = false;
+  aiResultLoading.hidden = false;
+  aiResultBody.innerHTML = "";
+  /* 分析进行中先隐藏反馈区，结束后再根据是否成功与已有记录展示 */
+  if (aiFeedbackArea) aiFeedbackArea.hidden = true;
+  try {
+    const dataUrl = await readFileAsDataURL(currentImageFile);
+    const res = await fetch(GLM_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + GLM_API_KEY,
+      },
+      body: JSON.stringify({
+        model: "glm-4v-flash",
+        messages: [
+          { role: "system", content: AI_SYSTEM_PROMPT },
+          {
+            role: "user",
+            content: [
+              {
+                type: "image_url",
+                image_url: { url: dataUrl },
+              },
+              {
+                type: "text",
+                text: "请根据系统提示分析这幅作品，并仅输出符合约定格式的 JSON，不要添加其它说明文字。",
+              },
+            ],
+          },
+        ],
+      }),
+    });
+    const raw = await res.text();
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch (_) {
+      throw new Error("bad_response");
+    }
+    if (!res.ok) {
+      const errMsg =
+        (data.error && (data.error.message || data.error.code)) ||
+        "HTTP " + res.status;
+      throw new Error(errMsg);
+    }
+    const msg = data.choices && data.choices[0] && data.choices[0].message;
+    let text = "";
+    if (msg && typeof msg.content === "string") {
+      text = msg.content;
+    } else if (msg && Array.isArray(msg.content)) {
+      text = msg.content
+        .filter(function (c) {
+          return c.type === "text";
+        })
+        .map(function (c) {
+          return c.text || "";
+        })
+        .join("");
+    }
+    const parsed = extractJsonFromText(text);
+    if (!parsed || typeof parsed !== "object") throw new Error("parse");
+    renderAIResult(parsed);
+    if (aiFeedbackArea) aiFeedbackArea.hidden = false;
+    syncFeedbackFromStorage();
+  } catch (e) {
+    let extra = "";
+    const em = e && e.message ? String(e.message) : "";
+    if (
+      em === "Failed to fetch" ||
+      (e && e.name === "TypeError" && em.indexOf("fetch") !== -1)
+    ) {
+      extra =
+        "若持续失败，可能是跨域或网络限制，可尝试更换网络、关闭相关浏览器拦截，或通过服务端代理调用智谱 API。";
+    } else if (em && em !== "parse" && em !== "bad_response") {
+      extra = em;
+    }
+    showAIError(extra);
+  } finally {
+    /* fetch 与后续解析无论成功/失败，统一在此处收起加载态并恢复按钮 */
+    if (aiResultLoading) {
+      aiResultLoading.hidden = true;
+    }
+    if (aiAnalyzeBtn) {
+      aiAnalyzeBtn.removeAttribute("aria-busy");
+      aiAnalyzeBtn.disabled = !currentImageFile;
+    }
+  }
+}
+
+aiAnalyzeBtn.addEventListener("click", function () {
+  runAIAnalysis();
+});
+
+function collectUniqueKeywords(db) {
+  const set = new Set();
+  for (const row of db) {
+    for (const k of row.keywords || []) set.add(k);
+  }
+  return Array.from(set).sort((a, b) => a.localeCompare(b, "zh-CN"));
+}
+
+function renderKeywordButtons() {
+  keywordPool.innerHTML = "";
+  const words = collectUniqueKeywords(highScoreDB);
+  for (const w of words) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "kw-btn";
+    btn.textContent = w;
+    btn.dataset.keyword = w;
+    btn.addEventListener("click", () => {
+      if (selectedKeywords.has(w)) {
+        selectedKeywords.delete(w);
+        btn.classList.remove("selected");
+      } else {
+        selectedKeywords.add(w);
+        btn.classList.add("selected");
+      }
+    });
+    keywordPool.appendChild(btn);
+  }
+}
+
+function setPreview(file) {
+  if (!file || !file.type.startsWith("image/")) return;
+  currentImageKey =
+    "img_" + Date.now() + "_" + Math.random().toString(36).slice(2, 11);
+  window.currentImageKey = currentImageKey;
+  resetFeedbackUI();
+  if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+  currentObjectUrl = URL.createObjectURL(file);
+  previewImg.src = currentObjectUrl;
+  previewImg.hidden = false;
+  currentImageFile = file;
+  aiAnalyzeBtn.disabled = false;
+  if (aiAnalyzeHint) aiAnalyzeHint.textContent = "";
+}
+
+uploadZone.addEventListener("click", () => fileInput.click());
+uploadZone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  uploadZone.classList.add("dragover");
+});
+uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
+uploadZone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  uploadZone.classList.remove("dragover");
+  const f = e.dataTransfer.files[0];
+  setPreview(f);
+});
+fileInput.addEventListener("change", () => {
+  const f = fileInput.files[0];
+  setPreview(f);
+});
+
+function recommendPapers() {
+  if (selectedKeywords.size === 0) {
+    paperRecHint.textContent = "请先选择一个或多个关键词。";
+    paperRecSection.hidden = false;
+    paperRecGrid.innerHTML = "";
+    return;
+  }
+  paperRecHint.textContent = "";
+  const selected = selectedKeywords;
+  const scored = highScoreDB.map((row) => {
+    const kws = row.keywords || [];
+    const matched = kws.filter((k) => selected.has(k));
+    return { row, matchCount: matched.length, matched };
+  });
+  scored.sort((a, b) => b.matchCount - a.matchCount);
+  const top = scored.filter((x) => x.matchCount > 0);
+  paperRecGrid.innerHTML = "";
+  if (top.length === 0) {
+    paperRecHint.textContent = "没有与所选关键词交集的高分卷条目。";
+    paperRecSection.hidden = false;
+    return;
+  }
+  paperRecHint.textContent =
+    "按匹配关键词数量从高到低展示全部匹配项（共 " + top.length + " 条）。无扩展名的路径将自动尝试 .webp / .jpg / .jpeg / .png。";
+  for (const { row, matched } of top) {
+    const card = document.createElement("article");
+    card.className = "paper-card";
+    const img = document.createElement("img");
+    img.alt = row.fileName;
+    img.loading = "lazy";
+    bindPaperImage(img, row.imageUrl);
+    const body = document.createElement("div");
+    body.className = "paper-body";
+    const titleStr = row.fileName + " · " + row.source;
+    const titleEl = document.createElement("p");
+    titleEl.className = "paper-title";
+    titleEl.textContent = titleStr;
+    const labelEl = document.createElement("p");
+    labelEl.className = "match-label";
+    labelEl.textContent = "匹配到的关键词";
+    const kwEl = document.createElement("p");
+    kwEl.className = "match-kw";
+    kwEl.textContent = matched.join("、");
+    body.appendChild(titleEl);
+    body.appendChild(labelEl);
+    body.appendChild(kwEl);
+    card.appendChild(img);
+    card.appendChild(body);
+    paperRecGrid.appendChild(card);
+  }
+  paperRecSection.hidden = false;
+}
+
+recommendPapersBtn.addEventListener("click", recommendPapers);
+
+renderKeywordButtons();
+
+    </script>
+  </body>
+</html>
